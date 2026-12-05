@@ -21,13 +21,13 @@ export default function ChatHeader({ onReset }) {
           <span className="chat-header__status-dot" />
         </div>
         <div className="chat-header__text">
-          <h1 className="chat-header__title">Stall Info Assistant</h1>
+          <h1 className="chat-header__title">StallMitra</h1>
           <div className="chat-header__subtitle">
             <span className="chat-header__online-pill">
               <span className="chat-header__pulse-dot" aria-hidden="true" />
               Online
             </span>
-            <span>• Stalls 1–50 Directory</span>
+            <span>• Aapka stall saathi</span>
           </div>
         </div>
       </div>

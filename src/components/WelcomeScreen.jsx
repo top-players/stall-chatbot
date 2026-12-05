@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 
 const GREETING_WORDS =
-  "Hi! Welcome to today's event. I'm ExpoBot, your stall guide.".split(' ')
+  "Welcome, Parents! I'm StallMitra, your stall guide for today's event.".split(' ')
 
 const wordContainerVariants = {
   hidden: { opacity: 0 },
@@ -37,27 +37,16 @@ export default function WelcomeScreen({ onComplete }) {
     >
       <div className="welcome-screen__center">
         <motion.div
-          className="welcome-screen__avatar-wrap"
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.65 }}
-          animate={{ opacity: 1, scale: 1 }}
+          className="welcome-screen__logo-wrap"
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="welcome-screen__avatar">
-            <svg
-              width="36"
-              height="36"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </div>
+          <img
+            src="/stallmitra-logo.png"
+            alt="StallMitra — Aapka stall saathi"
+            className="welcome-screen__logo-img"
+          />
         </motion.div>
 
         <motion.h1
