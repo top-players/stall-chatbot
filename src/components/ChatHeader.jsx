@@ -28,8 +28,9 @@ export default function ChatHeader({ onReset }) {
         type="button"
         className="chat-header__reset-btn"
         onClick={onReset}
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.92 }}
+        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
         aria-label="Reset chat"
       >
         <svg

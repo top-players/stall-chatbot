@@ -39,8 +39,9 @@ export default function QuickReplies({ replies, onSelect, disabled }) {
           type="button"
           className="quick-reply-pill"
           variants={pillVariants}
-          whileHover={disabled ? undefined : { scale: 1.03, y: -2 }}
-          whileTap={disabled ? undefined : { scale: 0.95 }}
+          whileHover={disabled ? undefined : { scale: 1.04, y: -2 }}
+          whileTap={disabled ? undefined : { scale: 0.93 }}
+          transition={{ type: 'spring', stiffness: 450, damping: 22 }}
           onClick={() => onSelect(reply)}
           disabled={disabled}
         >

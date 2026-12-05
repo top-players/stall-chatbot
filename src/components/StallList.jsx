@@ -73,9 +73,16 @@ export default function StallList({ onSelectStall, onOpenChat }) {
           (for example: <strong>stall 33</strong>).
         </p>
         {onOpenChat && (
-          <button type="button" className="stall-list__chat-link" onClick={onOpenChat}>
+          <motion.button
+            type="button"
+            className="stall-list__chat-link"
+            onClick={onOpenChat}
+            whileHover={{ scale: 1.04, y: -1 }}
+            whileTap={{ scale: 0.93 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+          >
             Ask Chatbot →
-          </button>
+          </motion.button>
         )}
       </div>
 
@@ -105,14 +112,17 @@ export default function StallList({ onSelectStall, onOpenChat }) {
           aria-label="Search stalls"
         />
         {searchQuery && (
-          <button
+          <motion.button
             type="button"
             className="stall-list__search-clear"
             onClick={() => setSearchQuery('')}
+            whileHover={{ scale: 1.12 }}
+            whileTap={{ scale: 0.85 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 22 }}
             aria-label="Clear search"
           >
             ×
-          </button>
+          </motion.button>
         )}
       </div>
 

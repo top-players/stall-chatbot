@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import MessageBubble from './MessageBubble'
 import QuickReplies from './QuickReplies'
 import TypingIndicator from './TypingIndicator'
@@ -51,10 +51,13 @@ export default function ChatWindow({
           aria-label="Message input"
           enterKeyHint="send"
         />
-        <button
+        <motion.button
           type="submit"
           className="chat-input-bar__send"
           disabled={isTyping || !inputValue.trim()}
+          whileHover={isTyping || !inputValue.trim() ? undefined : { scale: 1.07 }}
+          whileTap={isTyping || !inputValue.trim() ? undefined : { scale: 0.88 }}
+          transition={{ type: 'spring', stiffness: 480, damping: 22 }}
           aria-label="Send message"
         >
           <svg
@@ -71,7 +74,7 @@ export default function ChatWindow({
             <line x1="22" y1="2" x2="11" y2="13" />
             <polygon points="22 2 15 22 11 13 2 9 22 2" />
           </svg>
-        </button>
+        </motion.button>
       </form>
     </>
   )

@@ -82,8 +82,8 @@ export default function WelcomeScreen({ onComplete }) {
             delay: shouldReduceMotion ? 0 : 0.95,
             ease: [0.16, 1, 0.3, 1],
           }}
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.04, y: -1 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.05, y: -2 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.93 }}
         >
           Start Exploring →
         </motion.button>
