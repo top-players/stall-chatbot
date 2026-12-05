@@ -37,16 +37,21 @@ export default function WelcomeScreen({ onComplete }) {
     >
       <div className="welcome-screen__center">
         <motion.div
-          className="welcome-screen__logo-wrap"
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
+          className="welcome-screen__icon-wrap"
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           <img
-            src="/stallmitra-logo.png"
-            alt="StallMitra — Aapka stall saathi"
-            className="welcome-screen__logo-img"
+            src="/stallmitra-icon.png"
+            alt="StallMitra logo"
+            className="welcome-screen__icon-img"
           />
+          <div className="welcome-screen__brand">
+            <span className="welcome-screen__brand-dark">Stall</span>
+            <span className="welcome-screen__brand-blue">Mitra</span>
+          </div>
+          <div className="welcome-screen__tagline">Aapka stall saathi</div>
         </motion.div>
 
         <motion.h1
