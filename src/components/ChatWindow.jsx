@@ -21,7 +21,13 @@ export default function ChatWindow({
   }, [messages, isTyping, quickReplies])
 
   return (
-    <>
+    <motion.div
+      className="chat-view"
+      initial={{ opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 18 }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+    >
       <main className="chat-messages" aria-live="polite">
         {messages.map((msg) => (
           <MessageBubble key={msg.id} message={msg} />
@@ -76,6 +82,6 @@ export default function ChatWindow({
           </svg>
         </motion.button>
       </form>
-    </>
+    </motion.div>
   )
 }

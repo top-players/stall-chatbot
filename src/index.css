@@ -197,6 +197,13 @@ body,
   background: rgba(255, 255, 255, 0.2);
 }
 
+.chat-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* Scrollable Messages Area */
 .chat-messages {
   flex: 1;
@@ -426,6 +433,11 @@ body,
 
 .stall-grid-card:hover {
   border-color: #a5b4fc;
+}
+
+.stall-grid-card:active {
+  background: #eef2ff;
+  border-color: var(--accent);
 }
 
 .stall-grid-card__top {
@@ -883,6 +895,11 @@ body,
 
 .quick-reply-pill:hover:not(:disabled) {
   background: var(--bg-pill-hover);
+  border-color: var(--accent);
+}
+
+.quick-reply-pill:active:not(:disabled) {
+  background: #e0e7ff;
   border-color: var(--accent);
 }
 

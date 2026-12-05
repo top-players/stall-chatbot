@@ -61,9 +61,10 @@ export default function StallList({ onSelectStall, onOpenChat }) {
   return (
     <motion.section
       className="stall-list-screen"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.25 }}
+      initial={{ opacity: 0, x: -16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -16 }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
       aria-label="Stall directory"
     >
       {/* Bot Intro Prompt */}

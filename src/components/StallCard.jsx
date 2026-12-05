@@ -59,8 +59,8 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
         delay: shouldReduceMotion ? 0 : Math.min(index * 0.025, 0.35),
         ease: [0.16, 1, 0.3, 1],
       }}
-      whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.015 }}
-      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+      whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
     >
       <div className="stall-grid-card__top">
         <span className="stall-grid-card__num">Stall #{stall.stall_number}</span>

@@ -42,10 +42,20 @@ export default function WelcomeScreen({ onComplete }) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
-          <img
+          <motion.img
             src="/stallmitra-icon.png"
             alt="StallMitra logo"
             className="welcome-screen__icon-img"
+            animate={
+              shouldReduceMotion
+                ? undefined
+                : { y: [0, -5, 0] }
+            }
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
           />
           <div className="welcome-screen__brand">
             <span className="welcome-screen__brand-dark">Stall</span>
