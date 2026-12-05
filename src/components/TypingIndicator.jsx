@@ -1,9 +1,9 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const dotVariants = {
   animate: (i) => ({
-    y: [0, -4, 0],
-    opacity: [0.25, 1, 0.25],
+    y: [0, -3, 0],
+    opacity: [0.35, 1, 0.35],
     transition: {
       duration: 1.2,
       repeat: Infinity,
@@ -14,14 +14,16 @@ const dotVariants = {
 }
 
 export default function TypingIndicator() {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
     <motion.div
       className="message-row message-row--bot"
-      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 4, scale: 0.95 }}
-      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      aria-label="Bot is typing"
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      aria-label="StallMitra is typing"
     >
       <div className="typing-bubble">
         {[0, 1, 2].map((i) => (
@@ -29,8 +31,8 @@ export default function TypingIndicator() {
             key={i}
             className="typing-bubble__dot"
             custom={i}
-            variants={dotVariants}
-            animate="animate"
+            variants={shouldReduceMotion ? undefined : dotVariants}
+            animate={shouldReduceMotion ? undefined : 'animate'}
           />
         ))}
       </div>

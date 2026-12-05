@@ -9,25 +9,11 @@ export default function MessageBubble({ message }) {
   return (
     <motion.div
       className={`message-row ${isUser ? 'message-row--user' : 'message-row--bot'}`}
-      initial={
-        shouldReduceMotion
-          ? { opacity: 1 }
-          : {
-              opacity: 0,
-              y: 12,
-              x: isUser ? 10 : -10,
-              scale: 0.96,
-            }
-      }
-      animate={{
-        opacity: 1,
-        y: 0,
-        x: 0,
-        scale: 1,
-      }}
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.34,
-        ease: [0.16, 1, 0.3, 1],
+        duration: 0.28,
+        ease: [0.22, 1, 0.36, 1],
       }}
     >
       <div
