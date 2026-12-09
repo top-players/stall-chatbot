@@ -46,8 +46,34 @@ function ItemRow({ item, index, animIndex = 0, showStall }) {
   )
 }
 
+const NON_CLICKABLE_STALLS = new Set([4, 8, 9, 10, 14])
+
 export function StallGridCard({ stall, index = 0, onSelect }) {
   const shouldReduceMotion = useReducedMotion()
+  const isDisabled = NON_CLICKABLE_STALLS.has(stall.stall_number)
+
+  if (isDisabled) {
+    return (
+      <motion.div
+        className="stall-grid-card stall-grid-card--disabled"
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 0.26,
+          delay: shouldReduceMotion ? 0 : Math.min(index * 0.02, 0.3),
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        <div className="stall-grid-card__top">
+          <span className="stall-grid-card__num" aria-label={`Stall no ${stall.stall_number}`}>
+            Stall no {stall.stall_number}
+          </span>
+        </div>
+        <h3 className="stall-grid-card__dept">{stall.department_name}</h3>
+        {stall.tagline && <p className="stall-grid-card__tagline">{stall.tagline}</p>}
+      </motion.div>
+    )
+  }
 
   return (
     <motion.button
@@ -65,8 +91,8 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
       whileTap={shouldReduceMotion ? undefined : { y: 0 }}
     >
       <div className="stall-grid-card__top">
-        <span className="stall-grid-card__num" aria-label={`Stall ${stall.stall_number}`}>
-          {stall.stall_number}
+        <span className="stall-grid-card__num" aria-label={`Stall no ${stall.stall_number}`}>
+          Stall no {stall.stall_number}
         </span>
         <span className="stall-grid-card__arrow" aria-hidden="true">
           →

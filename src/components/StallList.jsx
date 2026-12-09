@@ -70,8 +70,8 @@ export default function StallList({ onSelectStall, onOpenChat }) {
       {/* Bot Intro Prompt */}
       <div className="stall-list__bot-prompt">
         <p>
-          Today&apos;s event has 50 stalls (1–50). Tap any stall to explore, or type a stall number
-          (for example: <strong>stall 33</strong>).
+          Today&apos;s event has {stalls.length || 15} stalls (1–{stalls.length || 15}). Tap any
+          stall to explore, or type a stall number (for example: <strong>stall 8</strong>).
         </p>
         {onOpenChat && (
           <motion.button

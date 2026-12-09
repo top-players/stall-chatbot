@@ -370,6 +370,13 @@
   background-color: var(--paper);
 }
 
+.stall-grid-card--disabled,
+.stall-grid-card--disabled:hover,
+.stall-grid-card--disabled:active {
+  cursor: default;
+  border-color: var(--line);
+}
+
 .stall-grid-card__top {
   display: flex;
   align-items: center;
@@ -379,16 +386,17 @@
 }
 
 .stall-grid-card__num {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   background-color: var(--wine);
   color: var(--ivory);
   font-family: var(--font-serif);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .stall-grid-card__arrow {
@@ -435,9 +443,9 @@
 }
 
 .skeleton-line--sm {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 78px;
+  height: 24px;
+  border-radius: var(--radius-pill);
 }
 
 .skeleton-line--md {
@@ -637,17 +645,70 @@
   flex-direction: column;
 }
 
+.stall-card__item-block {
+  border-top: 1px solid var(--line);
+}
+
+.stall-card__item-block:first-child {
+  border-top: none;
+}
+
 .stall-card__item-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
 }
 
-.stall-card__item-row:first-child {
-  border-top: none;
+.stall-card__items-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--brass);
+  background-color: var(--ivory);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-boutique),
+    color var(--dur-fast) var(--ease-boutique);
+}
+
+.stall-card__items-btn:hover,
+.stall-card__items-btn--open {
+  background-color: var(--ink);
+  color: var(--ivory);
+  border-color: var(--ink);
+}
+
+.stall-card__nested-card {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background-color: var(--ivory);
+  border: 1px solid var(--line-brass);
+  border-radius: 10px;
+}
+
+.stall-card__nested-title {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.stall-card__nested-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--text);
 }
 
 .stall-card__item-info {

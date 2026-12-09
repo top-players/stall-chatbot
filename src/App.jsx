@@ -27,7 +27,7 @@ function createInitialMessages() {
     {
       id: `bot-init-${Date.now()}`,
       sender: 'bot',
-      text: "Today's event has 50 stalls (1–50). Type a stall number (for example: stall 33), department, or item name.",
+      text: "Today's event has 15 stalls (1–15). Type a stall number (for example: stall 8), department, or item name.",
       timestamp: formatTime(),
     },
   ]
@@ -35,7 +35,7 @@ function createInitialMessages() {
 
 const PLACEHOLDER_BY_STATE = {
   [BOT_STATES.MAIN_MENU]: 'Type stall # (e.g. stall 33), department, or item...',
-  [BOT_STATES.AWAITING_STALL_NUMBER]: 'Enter stall number (1–50)...',
+  [BOT_STATES.AWAITING_STALL_NUMBER]: 'Enter stall number (1–15)...',
   [BOT_STATES.AWAITING_ITEM_SEARCH]: 'Enter item name (e.g. Coffee, Arduino)...',
 }
 

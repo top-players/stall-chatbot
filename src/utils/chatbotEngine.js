@@ -4,7 +4,7 @@ export const FALLBACK_MESSAGE =
   "I can only answer questions about today's stalls, their items, and prices. Please contact the event help desk for anything else."
 
 export const INVALID_STALL_RANGE_MESSAGE =
-  'Valid stall numbers are 1 to 50. Please enter a number between 1 and 50, or tap "Back to Stall List".'
+  'Valid stall numbers are 1 to 15. Please enter a number between 1 and 15, or tap "Back to Stall List".'
 
 export const BOT_STATES = {
   MAIN_MENU: 'MAIN_MENU',
@@ -14,7 +14,7 @@ export const BOT_STATES = {
 
 export const MAIN_MENU_REPLIES = [
   { label: 'Back to Stall List', action: 'BACK_TO_STALL_LIST' },
-  { label: 'Find Stall (1–50)', action: 'MENU_FIND_STALL' },
+  { label: 'Find Stall (1–15)', action: 'MENU_FIND_STALL' },
   { label: 'Search an Item', action: 'MENU_SEARCH_ITEM' },
   { label: 'Cheapest Items', action: 'MENU_CHEAPEST' },
 ]
@@ -45,14 +45,14 @@ export function parseStallNumberInput(input) {
   return {
     matched: true,
     value: num,
-    inRange: num >= 1 && num <= 50,
+    inRange: num >= 1 && num <= 15,
   }
 }
 
 function buildStallDetailResponse(stall, items) {
   const quickReplies = [{ label: 'Back to Stall List', action: 'BACK_TO_STALL_LIST' }]
 
-  if (stall.stall_number < 50) {
+  if (stall.stall_number < 15) {
     quickReplies.push({
       label: 'Next Stall',
       action: 'NAV_STALL',
@@ -302,7 +302,7 @@ export async function processQuickReply(reply) {
     case 'SELECT_STALL':
     case 'NAV_STALL': {
       const num = Number(payload.stallNumber)
-      if (num < 1 || num > 50) {
+      if (num < 1 || num > 15) {
         return {
           text: INVALID_STALL_RANGE_MESSAGE,
           nextState: BOT_STATES.MAIN_MENU,
@@ -312,7 +312,7 @@ export async function processQuickReply(reply) {
       const result = await fetchStallWithItems(num)
       if (!result) {
         return {
-          text: `Stall #${num} is not in the directory yet. Tap "Back to Stall List" or try another stall number (1–50).`,
+          text: `Stall #${num} is not in the directory yet. Tap "Back to Stall List" or try another stall number (1–15).`,
           nextState: BOT_STATES.MAIN_MENU,
           quickReplies: MAIN_MENU_REPLIES,
         }
@@ -322,7 +322,7 @@ export async function processQuickReply(reply) {
 
     case 'MENU_FIND_STALL':
       return {
-        text: 'Type a stall number from 1 to 50 (for example: stall 33, 33, or stall no. 33).',
+        text: 'Type a stall number from 1 to 15 (for example: stall 8, 8, or stall no. 8).',
         nextState: BOT_STATES.AWAITING_STALL_NUMBER,
         quickReplies: [
           { label: 'Back to Stall List', action: 'BACK_TO_STALL_LIST' },
@@ -345,7 +345,7 @@ export async function processQuickReply(reply) {
 
     default:
       return {
-        text: "Today's event has 50 stalls (1–50). Type a stall number, department, or item name, or go back to the Stall List.",
+        text: "Today's event has 15 stalls (1–15). Type a stall number, department, or item name, or go back to the Stall List.",
         nextState: BOT_STATES.MAIN_MENU,
         quickReplies: MAIN_MENU_REPLIES,
       }
@@ -358,7 +358,7 @@ export async function processUserMessage(rawText, currentState = BOT_STATES.MAIN
 
   if (/^(menu|home|start|help|hi|hello|hey|back)$/i.test(lower)) {
     return {
-      text: "Today's event has 50 stalls (1–50). Type a stall number (for example: stall 33), department, or item name.",
+      text: "Today's event has 15 stalls (1–15). Type a stall number (for example: stall 8), department, or item name.",
       nextState: BOT_STATES.MAIN_MENU,
       quickReplies: MAIN_MENU_REPLIES,
     }
