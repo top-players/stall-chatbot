@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { formatPrice } from '../utils/chatbotEngine'
+import CardMedia from './CardMedia'
 
 function AvailabilityBadge({ available }) {
   return (
@@ -11,22 +12,22 @@ function AvailabilityBadge({ available }) {
 
 function ItemRow({ item, index, animIndex = 0, showStall }) {
   const stall = item.stalls
-  const shouldReduceMotion = useReducedMotion()
+  const displayNum =
+    item.displayNumber ||
+    (stall?.stall_number && typeof index === 'number' ? `${stall.stall_number}.${index + 1}` : null)
 
   return (
-    <motion.div
-      className="stall-card__item-row"
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.24,
-        delay: shouldReduceMotion ? 0 : Math.min(animIndex * 0.04, 0.28),
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <div
+      className="stall-card__item-row item-row-animated"
+      style={{ '--item-index': animIndex }}
     >
       <div className="stall-card__item-info">
         <div className="stall-card__item-name">
-          {typeof index === 'number' && <span className="stall-card__item-index">{index + 1}.</span>}
+          {displayNum ? (
+            <span className="item-num-badge">{displayNum}</span>
+          ) : (
+            typeof index === 'number' && <span className="stall-card__item-index">{index + 1}.</span>
+          )}
           <span>{item.item_name}</span>
         </div>
         {item.short_description && (
@@ -40,9 +41,9 @@ function ItemRow({ item, index, animIndex = 0, showStall }) {
       </div>
       <div className="stall-card__item-right">
         <AvailabilityBadge available={item.is_available} />
-        <span className="stall-card__item-price">{formatPrice(item.price)}</span>
+        <span className="stall-card__item-price price-shimmer">{formatPrice(item.price)}</span>
       </div>
-    </motion.div>
+    </div>
   )
 }
 
@@ -52,10 +53,13 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
   const shouldReduceMotion = useReducedMotion()
   const isDisabled = NON_CLICKABLE_STALLS.has(stall.stall_number)
 
+  const cardDelay = `${(index % 7) * 380}ms`
+
   if (isDisabled) {
     return (
       <motion.div
-        className="stall-grid-card stall-grid-card--disabled"
+        className="stall-grid-card stall-grid-card--disabled glow-card"
+        style={{ '--card-delay': cardDelay }}
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
@@ -64,13 +68,15 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
           ease: [0.22, 1, 0.36, 1],
         }}
       >
-        <div className="stall-grid-card__top">
-          <span className="stall-grid-card__num" aria-label={`Stall no ${stall.stall_number}`}>
+        <CardMedia name={stall.department_name} imageUrl={stall.image_url} variant="card">
+          <span className="stall-grid-card__num stall-grid-card__num--overlay" aria-label={`Stall no ${stall.stall_number}`}>
             Stall no {stall.stall_number}
           </span>
+        </CardMedia>
+        <div className="stall-grid-card__content">
+          <h3 className="stall-grid-card__dept">{stall.department_name}</h3>
+          {stall.tagline && <p className="stall-grid-card__tagline">{stall.tagline}</p>}
         </div>
-        <h3 className="stall-grid-card__dept">{stall.department_name}</h3>
-        {stall.tagline && <p className="stall-grid-card__tagline">{stall.tagline}</p>}
       </motion.div>
     )
   }
@@ -78,7 +84,8 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
   return (
     <motion.button
       type="button"
-      className="stall-grid-card"
+      className="stall-grid-card glow-card glow-card--interactive"
+      style={{ '--card-delay': cardDelay }}
       onClick={() => onSelect?.(stall)}
       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -87,21 +94,21 @@ export function StallGridCard({ stall, index = 0, onSelect }) {
         delay: shouldReduceMotion ? 0 : Math.min(index * 0.02, 0.3),
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-      whileTap={shouldReduceMotion ? undefined : { y: 0 }}
     >
-      <div className="stall-grid-card__top">
-        <span className="stall-grid-card__num" aria-label={`Stall no ${stall.stall_number}`}>
+      <CardMedia name={stall.department_name} imageUrl={stall.image_url} variant="card">
+        <span className="stall-grid-card__num stall-grid-card__num--overlay" aria-label={`Stall no ${stall.stall_number}`}>
           Stall no {stall.stall_number}
         </span>
-        <span className="stall-grid-card__arrow" aria-hidden="true">
+        <span className="stall-grid-card__arrow stall-grid-card__arrow--overlay" aria-hidden="true">
           →
         </span>
+      </CardMedia>
+      <div className="stall-grid-card__content">
+        <h3 className="stall-grid-card__dept">{stall.department_name}</h3>
+        <p className="stall-grid-card__tagline">
+          {stall.tagline || stall.description || 'Tap to view items & prices'}
+        </p>
       </div>
-      <h3 className="stall-grid-card__dept">{stall.department_name}</h3>
-      <p className="stall-grid-card__tagline">
-        {stall.tagline || stall.description || 'Tap to view items & prices'}
-      </p>
     </motion.button>
   )
 }
@@ -114,7 +121,7 @@ export default function StallCard({ card }) {
   if (card.type === 'items_list') {
     return (
       <motion.div
-        className="stall-card"
+        className="stall-card glow-card"
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
@@ -136,7 +143,7 @@ export default function StallCard({ card }) {
   if (card.type === 'search_results') {
     return (
       <motion.div
-        className="stall-card"
+        className="stall-card glow-card"
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}

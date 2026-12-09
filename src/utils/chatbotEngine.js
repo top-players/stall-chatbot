@@ -35,6 +35,25 @@ async function logFallback(queryText) {
   }
 }
 
+export function parseItemNumberInput(input) {
+  const trimmed = String(input || '').trim()
+  // Matches: "2.3", "item 2.3", "#2.3", "3.8.2", "item 3.8.2"
+  const match = trimmed.match(/^(?:item\s*#?|#)?(\d+)\.(\d+)(?:\.(\d+))?$/i)
+  if (!match) return { matched: false }
+
+  const stallNumber = Number(match[1])
+  const itemPosition = Number(match[2])
+  const subItemPosition = match[3] ? Number(match[3]) : null
+
+  return {
+    matched: true,
+    stallNumber,
+    itemPosition,
+    subItemPosition,
+    inRange: stallNumber >= 1 && stallNumber <= 15,
+  }
+}
+
 export function parseStallNumberInput(input) {
   const trimmed = String(input || '').trim()
   // Matches: "33", "#33", "stall 33", "stall33", "stall no 33", "stall no. 33", "stall #33"
@@ -49,7 +68,8 @@ export function parseStallNumberInput(input) {
   }
 }
 
-function buildStallDetailResponse(stall, items) {
+function buildStallDetailResponse(stall, items, options = {}) {
+  const { highlightedItemNumber = null, customText = null } = options
   const quickReplies = [{ label: 'Back to Stall List', action: 'BACK_TO_STALL_LIST' }]
 
   if (stall.stall_number < 15) {
@@ -74,11 +94,14 @@ function buildStallDetailResponse(stall, items) {
   )
 
   return {
-    text: `Here are the details for Stall #${stall.stall_number} (${stall.department_name}):`,
+    text:
+      customText ||
+      `Here are the details for Stall #${stall.stall_number} (${stall.department_name}):`,
     card: {
       type: 'stall',
       stall,
       items: items || [],
+      highlightedItemNumber,
     },
     nextState: BOT_STATES.MAIN_MENU,
     quickReplies,
@@ -105,12 +128,44 @@ export async function fetchStallWithItems(stallNumber) {
   return { stall, items: items || [] }
 }
 
+async function attachItemDisplayNumbers(items) {
+  if (!items || items.length === 0) return items
+  const stallIds = [...new Set(items.map((i) => i.stall_id).filter(Boolean))]
+  if (stallIds.length === 0) return items
+
+  const { data: allStallItems } = await supabase
+    .from('items')
+    .select('id, stall_id, price')
+    .in('stall_id', stallIds)
+    .order('price', { ascending: true })
+
+  if (!allStallItems) return items
+
+  const posByItemId = new Map()
+  const counters = new Map()
+  allStallItems.forEach((row) => {
+    const next = (counters.get(row.stall_id) || 0) + 1
+    counters.set(row.stall_id, next)
+    posByItemId.set(row.id, next)
+  })
+
+  return items.map((item) => {
+    const pos = posByItemId.get(item.id)
+    const stallNum = item.stalls?.stall_number
+    return {
+      ...item,
+      displayNumber: stallNum && pos ? `${stallNum}.${pos}` : null,
+    }
+  })
+}
+
 async function handleCheapestItems() {
   const { data: items, error } = await supabase
     .from('items')
     .select(
       `
       id,
+      stall_id,
       item_name,
       short_description,
       price,
@@ -135,8 +190,10 @@ async function handleCheapestItems() {
     }
   }
 
+  const numberedItems = await attachItemDisplayNumbers(items)
+
   const uniqueStalls = new Map()
-  items.forEach((item) => {
+  numberedItems.forEach((item) => {
     const stall = item.stalls
     if (stall && !uniqueStalls.has(stall.stall_number) && uniqueStalls.size < 3) {
       uniqueStalls.set(stall.stall_number, stall.department_name)
@@ -154,7 +211,7 @@ async function handleCheapestItems() {
     card: {
       type: 'items_list',
       title: 'Cheapest Available Items',
-      items,
+      items: numberedItems,
     },
     nextState: BOT_STATES.MAIN_MENU,
     quickReplies: [
@@ -173,6 +230,52 @@ async function handleKeywordSearch(rawQuery) {
       nextState: BOT_STATES.MAIN_MENU,
       quickReplies: MAIN_MENU_REPLIES,
     }
+  }
+
+  // 0. Check item number patterns ("2.3", "item 2.3", "3.8.2")
+  const itemParsed = parseItemNumberInput(query)
+  if (itemParsed.matched) {
+    if (!itemParsed.inRange) {
+      return {
+        text: INVALID_STALL_RANGE_MESSAGE,
+        nextState: BOT_STATES.MAIN_MENU,
+        quickReplies: MAIN_MENU_REPLIES,
+      }
+    }
+
+    const result = await fetchStallWithItems(itemParsed.stallNumber)
+    if (!result) {
+      return {
+        text: `Stall #${itemParsed.stallNumber} has not been added to today's directory yet.`,
+        nextState: BOT_STATES.MAIN_MENU,
+        quickReplies: MAIN_MENU_REPLIES,
+      }
+    }
+
+    const targetItem = result.items[itemParsed.itemPosition - 1]
+    if (!targetItem) {
+      return {
+        text: `Item ${itemParsed.stallNumber}.${itemParsed.itemPosition} was not found in Stall #${itemParsed.stallNumber} (${result.stall.department_name}).`,
+        nextState: BOT_STATES.MAIN_MENU,
+        quickReplies: [
+          {
+            label: `Open Stall #${itemParsed.stallNumber}`,
+            action: 'SELECT_STALL',
+            payload: { stallNumber: itemParsed.stallNumber },
+          },
+          ...MAIN_MENU_REPLIES,
+        ],
+      }
+    }
+
+    const highlightKey = itemParsed.subItemPosition
+      ? `${itemParsed.stallNumber}.${itemParsed.itemPosition}.${itemParsed.subItemPosition}`
+      : `${itemParsed.stallNumber}.${itemParsed.itemPosition}`
+
+    return buildStallDetailResponse(result.stall, result.items, {
+      highlightedItemNumber: highlightKey,
+      customText: `Showing item ${highlightKey} in Stall #${result.stall.stall_number} (${result.stall.department_name}):`,
+    })
   }
 
   // 1. Check stall number patterns ("33", "stall 33", "stall no. 33", "stall33")
@@ -215,6 +318,7 @@ async function handleKeywordSearch(rawQuery) {
     .select(
       `
       id,
+      stall_id,
       item_name,
       short_description,
       price,
@@ -232,8 +336,10 @@ async function handleKeywordSearch(rawQuery) {
 
   if (itemErr) throw itemErr
 
+  const numberedMatchedItems = await attachItemDisplayNumbers(matchedItems || [])
+
   const hasStalls = matchedStalls && matchedStalls.length > 0
-  const hasItems = matchedItems && matchedItems.length > 0
+  const hasItems = numberedMatchedItems.length > 0
 
   if (!hasStalls && !hasItems) {
     await logFallback(query)
@@ -254,7 +360,7 @@ async function handleKeywordSearch(rawQuery) {
   const addedStalls = new Set()
 
   if (hasItems) {
-    matchedItems.forEach((item) => {
+    numberedMatchedItems.forEach((item) => {
       const stall = item.stalls
       if (stall && !addedStalls.has(stall.stall_number) && quickReplies.length < 5) {
         addedStalls.add(stall.stall_number)
@@ -287,7 +393,7 @@ async function handleKeywordSearch(rawQuery) {
     card: {
       type: 'search_results',
       query,
-      items: matchedItems || [],
+      items: numberedMatchedItems,
       stalls: matchedStalls || [],
     },
     nextState: BOT_STATES.MAIN_MENU,

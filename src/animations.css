@@ -1,0 +1,316 @@
+/* ==========================================================================
+   StallMitra — Motion & Glow System (animations.css)
+   Tune speed, glow, and stagger here:
+   ========================================================================== */
+
+:root {
+  --glow-color: rgba(212, 175, 55, 0.24);
+  --glow-intensity: 0.7;
+  --run-speed: 5s;
+  --stagger-delay: 60ms;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* --------------------------------------------------------------------------
+   0. Ambient Moving Background Aura (GPU transform + opacity only)
+   -------------------------------------------------------------------------- */
+.chat-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.chat-container::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12) 0%,
+    rgba(122, 41, 58, 0.08) 45%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  z-index: 0;
+  pointer-events: none;
+  animation: ambient-bg-drift 12s ease-in-out infinite;
+}
+
+.chat-container > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ambient-bg-drift {
+  0%,
+  100% {
+    transform: translate3d(-18px, 0, 0) scale(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(18px, 40px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Running Border Light & Soft Pulsing Card Glow
+   -------------------------------------------------------------------------- */
+.glow-card {
+  position: relative;
+  isolation: isolate;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft blurred glow behind each card */
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 50%, var(--glow-color), transparent 72%);
+  filter: blur(14px);
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.35;
+  animation: card-glow-pulse 3s ease-in-out infinite;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+/* Thin rotating light streak around the border */
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    transparent 295deg,
+    rgba(212, 175, 55, 0.85) 330deg,
+    rgba(243, 224, 160, 0.95) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  z-index: -1;
+  pointer-events: none;
+  animation: border-run var(--run-speed) linear infinite;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+.glow-card--interactive:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.glow-card--interactive:hover::after {
+  opacity: calc(var(--glow-intensity) + 0.22);
+}
+
+.glow-card--interactive:hover::before {
+  animation-duration: calc(var(--run-speed) * 0.45);
+}
+
+.glow-card--interactive:active {
+  transform: translateY(0) scale(0.97);
+}
+
+@keyframes border-run {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@keyframes card-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: var(--glow-intensity);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Item Row Staggered Entrance & Price Shimmer Sweep
+   -------------------------------------------------------------------------- */
+.item-row-animated {
+  position: relative;
+  overflow: hidden;
+  animation: item-slide-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--item-index, 0) * var(--stagger-delay));
+}
+
+@keyframes item-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.price-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.price-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(243, 224, 160, 0.42) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: price-sweep 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--item-index, 0) * 180ms);
+  pointer-events: none;
+}
+
+@keyframes price-sweep {
+  0%,
+  72% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Welcome Screen Glowing Ring / Soft Aurora
+   -------------------------------------------------------------------------- */
+.welcome-aurora {
+  position: relative;
+}
+
+.welcome-aurora::before {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.22) 0%,
+    rgba(212, 175, 55, 0.06) 48%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+  animation: aurora-drift 6s ease-in-out infinite;
+}
+
+.welcome-ring-pulse {
+  animation: ring-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(-8px, -4px, 0) scale(0.96);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(8px, 6px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes ring-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 22px 2px rgba(212, 175, 55, 0.35);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Send Button Glow (when text present) & Press Ripple
+   -------------------------------------------------------------------------- */
+.send-btn-animated {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease-out,
+    opacity 180ms ease-out;
+}
+
+.send-btn-animated--ready {
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.4);
+}
+
+.send-btn-animated--ready:active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(243, 224, 160, 0.55) 10%, transparent 70%);
+  animation: send-ripple 380ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes send-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Reduced Motion (Disable running/glow loops; keep simple fades)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .chat-container::before,
+  .glow-card::before,
+  .glow-card::after,
+  .price-shimmer::after,
+  .welcome-aurora::before,
+  .welcome-ring-pulse {
+    animation: none !important;
+  }
+
+  .glow-card::after {
+    opacity: 0.35;
+  }
+
+  .item-row-animated {
+    animation: fade-only 200ms ease-out both;
+    animation-delay: 0ms;
+  }
+
+  @keyframes fade-only {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

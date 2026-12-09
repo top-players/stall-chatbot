@@ -59,7 +59,9 @@ export default function ChatWindow({
         />
         <motion.button
           type="submit"
-          className="chat-input-bar__send"
+          className={`chat-input-bar__send send-btn-animated ${
+            inputValue.trim() && !isTyping ? 'send-btn-animated--ready' : ''
+          }`}
           disabled={isTyping || !inputValue.trim()}
           whileHover={isTyping || !inputValue.trim() ? undefined : { scale: 1.07 }}
           whileTap={isTyping || !inputValue.trim() ? undefined : { scale: 0.88 }}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { formatPrice } from '../utils/chatbotEngine'
+import CardMedia from './CardMedia'
 
 function parseNestedGroup(shortDescription) {
   if (!shortDescription) return null
@@ -15,24 +16,32 @@ function parseNestedGroup(shortDescription) {
   return { note, label, list }
 }
 
-export default function StallDetail({ stall, items = [] }) {
+export default function StallDetail({ stall, items = [], highlightedItemNumber = null }) {
   const shouldReduceMotion = useReducedMotion()
-  const [openNestedId, setOpenNestedId] = useState(null)
+  const [openNestedId, setOpenNestedId] = useState(() => {
+    if (!highlightedItemNumber) return null
+    const parts = highlightedItemNumber.split('.')
+    if (parts.length < 2) return null
+    const pos = Number(parts[1])
+    return items[pos - 1]?.id ?? null
+  })
 
   if (!stall) return null
 
   return (
     <motion.div
-      className="stall-card"
+      className="stall-card glow-card"
       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* Ink Header Band */}
-      <div className="stall-card__band">
-        <span className="stall-card__wine-badge">Stall no {stall.stall_number}</span>
-        <h3 className="stall-card__band-title">{stall.department_name}</h3>
-      </div>
+      {/* Hero Image + Ink Overlay Header */}
+      <CardMedia name={stall.department_name} imageUrl={stall.image_url} variant="hero">
+        <div className="stall-card__hero-meta">
+          <span className="stall-card__wine-badge">Stall no {stall.stall_number}</span>
+          <h3 className="stall-card__band-title">{stall.department_name}</h3>
+        </div>
+      </CardMedia>
 
       <div className="stall-card__body">
         {stall.tagline && <div className="stall-card__tagline-text">{stall.tagline}</div>}
@@ -64,24 +73,30 @@ export default function StallDetail({ stall, items = [] }) {
         {items.length > 0 ? (
           <div className="stall-card__items">
             {items.map((item, idx) => {
+              const itemNumber = `${stall.stall_number}.${idx + 1}`
               const nestedGroup = parseNestedGroup(item.short_description)
               const isExpanded = openNestedId === item.id
+              const isHighlighted =
+                highlightedItemNumber === itemNumber ||
+                Boolean(highlightedItemNumber?.startsWith(`${itemNumber}.`))
 
               return (
-                <motion.div
+                <div
                   key={item.id}
-                  className="stall-card__item-block"
-                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.24,
-                    delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.3),
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  className={`stall-card__item-block item-row-animated ${
+                    isHighlighted ? 'stall-card__item-block--highlighted' : ''
+                  }`}
+                  style={{ '--item-index': idx }}
                 >
                   <div className="stall-card__item-row">
+                    {stall.stall_number === 2 && (
+                      <CardMedia name={item.item_name} variant="thumb" />
+                    )}
                     <div className="stall-card__item-info">
-                      <div className="stall-card__item-name">{item.item_name}</div>
+                      <div className="stall-card__item-name">
+                        <span className="item-num-badge">{itemNumber}</span>
+                        <span>{item.item_name}</span>
+                      </div>
                       {nestedGroup?.note ? (
                         <div className="stall-card__item-sub">{nestedGroup.note}</div>
                       ) : (
@@ -114,7 +129,9 @@ export default function StallDetail({ stall, items = [] }) {
                           >
                             {item.is_available ? 'Available' : 'Sold Out'}
                           </span>
-                          <span className="stall-card__item-price">{formatPrice(item.price)}</span>
+                          <span className="stall-card__item-price price-shimmer">
+                            {formatPrice(item.price)}
+                          </span>
                         </>
                       )}
                     </div>
@@ -131,14 +148,28 @@ export default function StallDetail({ stall, items = [] }) {
                       >
                         <div className="stall-card__nested-title">{nestedGroup.label}</div>
                         <ul className="stall-card__nested-list">
-                          {nestedGroup.list.map((subItem, subIdx) => (
-                            <li key={subIdx}>{subItem}</li>
-                          ))}
+                          {nestedGroup.list.map((subItem, subIdx) => {
+                            const subNumber = `${itemNumber}.${subIdx + 1}`
+                            const isSubHighlighted = highlightedItemNumber === subNumber
+                            return (
+                              <li
+                                key={subIdx}
+                                className={
+                                  isSubHighlighted ? 'stall-card__nested-item--highlighted' : ''
+                                }
+                              >
+                                <span className="item-num-badge item-num-badge--sub">
+                                  {subNumber}
+                                </span>
+                                <span>{subItem}</span>
+                              </li>
+                            )
+                          })}
                         </ul>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </div>
               )
             })}
           </div>

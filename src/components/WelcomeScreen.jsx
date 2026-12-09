@@ -16,14 +16,14 @@ export default function WelcomeScreen({ onComplete }) {
       aria-label="Welcome screen"
     >
       <div className="welcome-screen__center">
-        {/* Boutique Concierge Emblem + Wordmark in Ivory & Brass */}
+        {/* Boutique Concierge Emblem + Aurora + Wordmark */}
         <motion.div
-          className="welcome-screen__icon-wrap"
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          className="welcome-screen__icon-wrap welcome-aurora"
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="welcome-screen__emblem" aria-hidden="true">
+          <div className="welcome-screen__emblem welcome-ring-pulse" aria-hidden="true">
             <img
               src="/stallmitra-icon.png"
               alt="StallMitra logo"

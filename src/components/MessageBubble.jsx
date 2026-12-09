@@ -9,8 +9,12 @@ export default function MessageBubble({ message }) {
   return (
     <motion.div
       className={`message-row ${isUser ? 'message-row--user' : 'message-row--bot'}`}
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={
+        shouldReduceMotion
+          ? { opacity: 1 }
+          : { opacity: 0, y: 8, x: isUser ? 12 : -12 }
+      }
+      animate={{ opacity: 1, y: 0, x: 0 }}
       transition={{
         duration: 0.28,
         ease: [0.22, 1, 0.36, 1],
@@ -24,7 +28,11 @@ export default function MessageBubble({ message }) {
         {message.text && <div className="message-bubble__text">{message.text}</div>}
 
         {message.card?.type === 'stall' ? (
-          <StallDetail stall={message.card.stall} items={message.card.items} />
+          <StallDetail
+            stall={message.card.stall}
+            items={message.card.items}
+            highlightedItemNumber={message.card.highlightedItemNumber}
+          />
         ) : (
           message.card && <StallCard card={message.card} />
         )}
