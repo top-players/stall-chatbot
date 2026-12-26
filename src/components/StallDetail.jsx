@@ -129,9 +129,7 @@ export default function StallDetail({ stall, items = [], highlightedItemNumber =
                           >
                             {item.is_available ? 'Available' : 'Sold Out'}
                           </span>
-                          <span className="stall-card__item-price price-shimmer">
-                            {formatPrice(item.price)}
-                          </span>
+                          {formatPrice(item.price) && <span className="stall-card__item-price price-shimmer">{formatPrice(item.price)}</span>}
                         </>
                       )}
                     </div>
