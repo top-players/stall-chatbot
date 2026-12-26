@@ -20,12 +20,12 @@ export const MAIN_MENU_REPLIES = [
 ]
 
 export function formatPrice(price) {
-  const textPrice = String(price ?? '').trim()
-  if (!textPrice || textPrice === '0' || textPrice === '0.00') return ''
-  return `₹${textPrice.replace(/\.00(?=-|$)/g, '')}`
+  const num = Number(price)
+  if (Number.isNaN(num)) return String(price)
+  return `₹${num.toFixed(2).replace(/\.00$/, '')}`
 }
 
-function priceValue(item) { const m = String(item?.price ?? '').match(/\d+(?:\.\d+)?/); return m && Number(m[0]) > 0 ? Number(m[0]) : Infinity } async function logFallback(queryText) {
+async function logFallback(queryText) {
   try {
     const cleaned = String(queryText || '').trim()
     if (!cleaned) return
@@ -122,7 +122,7 @@ export async function fetchStallWithItems(stallNumber) {
     .from('items')
     .select('id, stall_id, item_name, short_description, price, is_available')
     .eq('stall_id', stall.id)
-    .order('id', { ascending: true })
+    .order('price', { ascending: true })
 
   if (itemsError) throw itemsError
   return { stall, items: items || [] }
@@ -137,7 +137,7 @@ async function attachItemDisplayNumbers(items) {
     .from('items')
     .select('id, stall_id, price')
     .in('stall_id', stallIds)
-    .order('id', { ascending: true })
+    .order('price', { ascending: true })
 
   if (!allStallItems) return items
 
@@ -177,8 +177,8 @@ async function handleCheapestItems() {
     `
     )
     .eq('is_available', true)
-    .order('id', { ascending: true })
-    .limit(100)
+    .order('price', { ascending: true })
+    .limit(8)
 
   if (error) throw error
 
@@ -190,7 +190,7 @@ async function handleCheapestItems() {
     }
   }
 
-  const cheapestItems = [...items].filter((item) => Number.isFinite(priceValue(item))).sort((a, b) => priceValue(a) - priceValue(b)).slice(0, 8); const numberedItems = await attachItemDisplayNumbers(cheapestItems)
+  const numberedItems = await attachItemDisplayNumbers(items)
 
   const uniqueStalls = new Map()
   numberedItems.forEach((item) => {
@@ -308,7 +308,7 @@ async function handleKeywordSearch(rawQuery) {
     .select('id, stall_number, department_name, tagline, description, location')
     .or(`department_name.ilike.${pattern},tagline.ilike.${pattern}`)
     .order('stall_number', { ascending: true })
-    .limit(100)
+    .limit(8)
 
   if (stallErr) throw stallErr
 
@@ -331,7 +331,7 @@ async function handleKeywordSearch(rawQuery) {
     `
     )
     .or(`item_name.ilike.${pattern},short_description.ilike.${pattern}`)
-    .order('id', { ascending: true })
+    .order('price', { ascending: true })
     .limit(10)
 
   if (itemErr) throw itemErr
