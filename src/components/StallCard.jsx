@@ -41,7 +41,7 @@ function ItemRow({ item, index, animIndex = 0, showStall }) {
       </div>
       <div className="stall-card__item-right">
         <AvailabilityBadge available={item.is_available} />
-        <span className="stall-card__item-price price-shimmer">{formatPrice(item.price)}</span>
+        {formatPrice(item.price) && <span className="stall-card__item-price price-shimmer">{formatPrice(item.price)}</span>}
       </div>
     </div>
   )
